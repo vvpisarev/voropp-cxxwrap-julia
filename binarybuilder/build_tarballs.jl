@@ -47,7 +47,7 @@ cmake --install build
 install_license $WORKSPACE/srcdir/voropp-cxxwrap-julia/LICENSE
 """
 
-julia_versions = [v"1.10", v"1.11", v"1.12"]
+julia_versions = [v"1.10", v"1.11", v"1.12", v"1.13"]
 # These are the platforms we will build for by default, unless further
 # platforms are passed in on the command line
 platforms = [Platform(arch, "linux"; libc = "glibc", julia_version=jv) for arch in ("i686", "x86_64", "aarch64") for jv in julia_versions]

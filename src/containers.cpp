@@ -24,6 +24,8 @@ void export_containers_methods(jlcxx::Module& mod)
         return w.point_inside(x, y, z);
     };
 
+    auto __cxxwrap_max_radius = [] (auto &con) { return con.max_radius; };
+
     auto __cxxwrap_draw_domain_gnuplot_file = [] (auto& con, FILE* fp) { con.draw_domain_gnuplot(fp); };
 
     auto __cxxwrap_draw_domain_gnuplot_filename = [] (auto& con, const char* filename) { con.draw_domain_gnuplot(filename); };
@@ -64,7 +66,7 @@ void export_containers_methods(jlcxx::Module& mod)
     
     auto __cxxwrap_compute_all_cells = [] (auto& con) { con.compute_all_cells(); };
 
-    auto __cxxwrap_sum_cell_volumes = [] (auto& con) { con.sum_cell_volumes(); };
+    auto __cxxwrap_sum_cell_volumes = [] (auto& con) { return con.sum_cell_volumes(); };
 
     auto __cxxwrap_draw_particles_file = [] (auto& con, FILE* fp) { con.draw_particles(fp); };
 
@@ -92,6 +94,7 @@ void export_containers_methods(jlcxx::Module& mod)
         return con.compute_cell(vc, ijk, q);
     };
 
+    // The C++ side does not expose getting radius from `find_voronoi_cell`, so it is a dummy value
     auto __cxxwrap_find_voronoi_cell = [](auto& con, double x, double y, double z)
     {
         double rx, ry, rz;
@@ -145,6 +148,12 @@ void export_containers_methods(jlcxx::Module& mod)
         "__cxxwrap_point_inside",
         static_cast<bool (*)(container&, double, double, double)>(
             __cxxwrap_point_inside
+        )
+    );
+    mod.method(
+        "__cxxwrap_max_radius",
+        static_cast<double (*)(container&)>(
+            [](container &con) { return 0.5; }
         )
     );
     mod.method(
@@ -233,7 +242,7 @@ void export_containers_methods(jlcxx::Module& mod)
     );
     mod.method(
         "__cxxwrap_sum_cell_volumes",
-        static_cast<void (*)(container&)>(
+        static_cast<double (*)(container&)>(
             __cxxwrap_sum_cell_volumes
         )
     );
@@ -372,6 +381,12 @@ void export_containers_methods(jlcxx::Module& mod)
         )
     );
     mod.method(
+        "__cxxwrap_max_radius",
+        static_cast<double (*)(container_poly&)>(
+            __cxxwrap_max_radius
+        )
+    );
+    mod.method(
         "__cxxwrap_draw_domain_gnuplot",
         static_cast<void (*)(container_poly&, FILE*)>(
             __cxxwrap_draw_domain_gnuplot_file
@@ -457,7 +472,7 @@ void export_containers_methods(jlcxx::Module& mod)
     );
     mod.method(
         "__cxxwrap_sum_cell_volumes",
-        static_cast<void (*)(container_poly&)>(
+        static_cast<double (*)(container_poly&)>(
             __cxxwrap_sum_cell_volumes
         )
     );
@@ -661,7 +676,7 @@ void export_containers_methods(jlcxx::Module& mod)
     );
     mod.method(
         "__cxxwrap_sum_cell_volumes",
-        static_cast<void (*)(container_periodic&)>(
+        static_cast<double (*)(container_periodic&)>(
             __cxxwrap_sum_cell_volumes
         )
     );
@@ -801,7 +816,7 @@ void export_containers_methods(jlcxx::Module& mod)
     );
     mod.method(
         "__cxxwrap_sum_cell_volumes",
-        static_cast<void (*)(container_periodic_poly&)>(
+        static_cast<double (*)(container_periodic_poly&)>(
             __cxxwrap_sum_cell_volumes
         )
     );
