@@ -40,3 +40,6 @@ lib
 cmake_install.cmake
 CMakeCache.*
 Makefile
+
+# Julia Manifest files
+Manifest.toml

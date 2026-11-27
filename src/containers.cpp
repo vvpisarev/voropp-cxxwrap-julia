@@ -101,11 +101,12 @@ void export_containers_methods(jlcxx::Module& mod)
         bool found = con.find_voronoi_cell(x, y, z, pinfo.x, pinfo.y, pinfo.z, pinfo.pid);
         if (found)
         {
-            return particle_info{rx, ry, rz, 0.5, pid};
+            pinfo.r = 0.5;
         }
         else
         {
-            return particle_info{0.0, 0.0, 0.0, -1.0, -2147483648};
+            pinfo.r = -1.0;
+            pinfo.pid = ((int) -1) << 31;
         }
         return pinfo;
     };
