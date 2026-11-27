@@ -97,9 +97,8 @@ void export_containers_methods(jlcxx::Module& mod)
     // The C++ side does not expose getting radius from `find_voronoi_cell`, so it is a dummy value
     auto __cxxwrap_find_voronoi_cell = [](auto& con, double x, double y, double z)
     {
-        double rx, ry, rz;
-        int pid;
-        bool found = con.find_voronoi_cell(x, y, z, rx, ry, rz, pid);
+        particle_info pinfo;
+        bool found = con.find_voronoi_cell(x, y, z, pinfo.x, pinfo.y, pinfo.z, pinfo.pid);
         if (found)
         {
             return particle_info{rx, ry, rz, 0.5, pid};
@@ -108,6 +107,7 @@ void export_containers_methods(jlcxx::Module& mod)
         {
             return particle_info{0.0, 0.0, 0.0, -1.0, -2147483648};
         }
+        return pinfo;
     };
 
     auto __cxxwrap_compute_ghost_cell = [](voronoicell_neighbor &vc, auto& con, double x, double y, double z)

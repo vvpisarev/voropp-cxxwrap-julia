@@ -15,9 +15,9 @@ void export_loops_methods(jlcxx::Module& mod)
 
     auto __cxxwrap_particle_info = [] (auto &cl)
         {
-            particle_info part;
-            cl.pos(part.pid, part.x, part.y, part.z, part.r);
-            return part;
+            particle_info pinfo;
+            cl.pos(pinfo.pid, pinfo.x, pinfo.y, pinfo.z, pinfo.r);
+            return pinfo;
         };
 
     auto __cxxwrap_loop_state = [] (auto &cl)
