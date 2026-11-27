@@ -6,17 +6,17 @@ void export_containers_methods(jlcxx::Module& mod)
     
     auto __cxxwrap_bounds = [] (auto &con)
     {
-        return box_bounds(con.ax, con.ay, con.az, con.bx, con.by, con.bz);
+        return box_bounds{con.ax, con.ay, con.az, con.bx, con.by, con.bz};
     };
 
     auto __cxxwrap_bounds_triclinic = [] (auto &con)
     {
-        return box_bounds(con.bx, con.bxy, con.by, con.bxz, con.byz, con.bz);
+        return box_bounds{con.bx, con.bxy, con.by, con.bxz, con.byz, con.bz};
     };
 
     auto __cxxwrap_periodic = [] (auto &con)
     {
-        return pbc(con.xperiodic, con.yperiodic, con.zperiodic);
+        return pbc{con.xperiodic, con.yperiodic, con.zperiodic};
     };
 
     auto __cxxwrap_point_inside = [] (auto &w, double x, double y, double z) 
@@ -102,11 +102,11 @@ void export_containers_methods(jlcxx::Module& mod)
         bool found = con.find_voronoi_cell(x, y, z, rx, ry, rz, pid);
         if (found)
         {
-            return particle_info(rx, ry, rz, 0.5, pid);
+            return particle_info{rx, ry, rz, 0.5, pid};
         }
         else
         {
-            return particle_info(0.0, 0.0, 0.0, -1.0, -2147483648);
+            return particle_info{0.0, 0.0, 0.0, -1.0, -2147483648};
         }
     };
 
