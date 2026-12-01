@@ -2,11 +2,6 @@
 # `julia build_tarballs.jl --help` to see a usage message.
 using BinaryBuilder, Pkg
 
-# See https://github.com/JuliaLang/Pkg.jl/issues/2942
-# Once this Pkg issue is resolved, this must be removed
-uuid = Base.UUID("3161d3a3-bdf6-5164-811a-617609db77b4")
-delete!(Pkg.Types.get_last_stdlibs(v"1.13"), uuid)
-
 name = "voropp_wrapper"
 
 function getversion(conf)
