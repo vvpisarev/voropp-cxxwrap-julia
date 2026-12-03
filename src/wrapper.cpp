@@ -2,6 +2,9 @@
 #include "jlcxx/stl.hpp"
 #include "voro++.hh"
 
+#include <memory>
+#include <stdexcept>
+
 /* # General notes
    Exported names starting with __cxxwrap_ mean that the return type or signature 
    is to be altered in the exported Julia code.
@@ -67,6 +70,7 @@ struct loop_indices
     int q;
 };
 
+#include "walls.cpp"
 #include "containers.cpp"
 #include "loops.cpp"
 #include "cell.cpp"
@@ -152,35 +156,18 @@ JLCXX_MODULE define_julia_module(jlcxx::Module& mod)
         .constructor<container_periodic_poly&, particle_order&>()
     ;
 
-    // Class Wall   
-    auto class_wall_sphere = mod.add_type<wall_sphere>(
-        "WallSphere", jlcxx::julia_type("AbstractWall")
-    )
-        .constructor<double, double, double, double>()
-        .constructor<double, double, double, double, int>()
-    ;
+    // Class Wall
+    //
+    // The pure virtual base `voro::wall` is registered so that CxxWrap knows the
+    // pointee type of the `std::shared_ptr<wall>` handles that every wall factory
+    // returns. It is abstract and is never instantiated from Julia; the concrete
+    // wall classes are not registered as Julia types any more (see walls.cpp).
+    // This registration must come before any method taking `std::shared_ptr<wall>`,
+    // otherwise CxxWrap fails to load the module with "No appropriate factory for
+    // type N4voro4wallE".
+    mod.add_type<wall>("WallImpl");
 
-    auto class_wall_cylinder = mod.add_type<wall_cylinder>(
-        "WallCylinder", jlcxx::julia_type("AbstractWall")
-    )
-        .constructor<double, double, double, double, double, double, double, int>()
-        .constructor<double, double, double, double, double, double, double>()
-    ;
-
-    auto class_wall_cone = mod.add_type<wall_cone>(
-        "WallCone", jlcxx::julia_type("AbstractWall")
-    )
-        .constructor<double, double, double, double, double, double, double, int>()
-        .constructor<double, double, double, double, double, double, double>()
-    ;
-
-    auto class_wall_plane = mod.add_type<wall_plane>(
-        "WallPlane", jlcxx::julia_type("AbstractWall")
-    )
-        .constructor<double, double, double, double, int>()
-        .constructor<double, double, double, double>()
-    ;
-
+    export_wall_methods(mod);
     export_containers_methods(mod);
     export_loops_methods(mod);
     export_voronoicell_methods(mod);

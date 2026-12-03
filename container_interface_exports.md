@@ -32,10 +32,7 @@ The **Exported As** column lists the raw CxxWrap names registered in
 | `add_wall` | `void add_wall(wall *w)` | — | ❌ Not exported (generic pointer) |
 | `add_wall` | `void add_wall(wall &w)` | — | ❌ Not exported (generic reference) |
 | `add_wall` | `void add_wall(wall_list &wl)` | — | ❌ Not exported |
-| `add_wall` | `void add_wall(wall &w)` (with `w::WallPlane`) | `__cxxwrap_add_wall!(con, w)` | ✅ Exported (specific type) |
-| `add_wall` | `void add_wall(wall &w)` (with `w::WallSphere`) | `__cxxwrap_add_wall!(con, w)` | ✅ Exported (specific type) |
-| `add_wall` | `void add_wall(wall &w)` (with `w::WallCylinder`) | `__cxxwrap_add_wall!(con, w)` | ✅ Exported (specific type) |
-| `add_wall` | `void add_wall(wall &w)` (with `w::WallCone`) | `__cxxwrap_add_wall!(con, w)` | ✅ Exported (specific type) |
+| `add_wall` | `void add_wall(wall &w)` | `__cxxwrap_add_wall!(con, w)` where `w` is the `std::shared_ptr<wall>` handle | ✅ Exported (one overload for every wall class) |
 | `point_inside_walls` | `bool point_inside_walls(double x, double y, double z)` | `__cxxwrap_point_inside_walls(con, x, y, z)` | ✅ Exported |
 | `apply_walls` | `template<class c_class> bool apply_walls(c_class &c, double x, double y, double z)` | `__cxxwrap_apply_walls!(vc, con, x, y, z)` | ✅ Exported (specific cell type) |
 | `deallocate` | `void deallocate()` | — | ❌ Not exported |
@@ -103,8 +100,10 @@ The **Exported As** column lists the raw CxxWrap names registered in
 - **Template methods** are not exported directly; some have specialized lambda
   wrappers for specific types (`compute_cell`, `compute_ghost_cell`,
   `apply_walls`, `find_voronoi_cell`).
-- **`add_wall`** is exported only for the concrete wall types `wall_plane`,
-  `wall_sphere`, `wall_cylinder`, and `wall_cone`.
+- **`add_wall`** is exported once per container type, taking the
+  `std::shared_ptr<voro::wall>` handle that every wall factory returns. The
+  individual `WallPlane`/`WallSphere`/`WallCylinder`/`WallCone` Julia types no
+  longer exist; see `wall_interface_exports.md`.
 - **`draw_domain_*`**: both the `FILE*` and `const char*` overloads are exported.
 - **`import`**: all four overloads (including the `particle_order` variants) are
   exported.

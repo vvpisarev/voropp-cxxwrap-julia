@@ -121,7 +121,13 @@ void export_containers_methods(jlcxx::Module& mod)
         return con.compute_ghost_cell(vc, x, y, z, r);
     };
 
-    auto __cxxwrap_add_wall = [] (auto& con, auto& wall) { con.add_wall(wall); };
+    // Walls are passed as the shared_ptr handle returned by the factories in
+    // walls.cpp, so one overload serves every wall class (built-in and custom).
+    auto __cxxwrap_add_wall = [] (auto& con, std::shared_ptr<wall> w)
+    {
+        if(!w) throw std::invalid_argument("add_wall!: null wall handle");
+        con.add_wall(*w);
+    };
 
     auto __cxxwrap_point_inside_walls = [] (auto &con, double x, double y, double z) 
     {
@@ -333,25 +339,7 @@ void export_containers_methods(jlcxx::Module& mod)
     );
     mod.method(
         "__cxxwrap_add_wall!",
-        static_cast<void (*)(container&, wall_plane&)>(
-            __cxxwrap_add_wall
-        )
-    );
-    mod.method(
-        "__cxxwrap_add_wall!",
-        static_cast<void (*)(container&, wall_sphere&)>(
-            __cxxwrap_add_wall
-        )
-    );
-    mod.method(
-        "__cxxwrap_add_wall!",
-        static_cast<void (*)(container&, wall_cylinder&)>(
-            __cxxwrap_add_wall
-        )
-    );
-    mod.method(
-        "__cxxwrap_add_wall!",
-        static_cast<void (*)(container&, wall_cone&)>(
+        static_cast<void (*)(container&, std::shared_ptr<wall>)>(
             __cxxwrap_add_wall
         )
     );
@@ -563,25 +551,7 @@ void export_containers_methods(jlcxx::Module& mod)
     );
     mod.method(
         "__cxxwrap_add_wall!",
-        static_cast<void (*)(container_poly&, wall_plane&)>(
-            __cxxwrap_add_wall
-        )
-    );
-    mod.method(
-        "__cxxwrap_add_wall!",
-        static_cast<void (*)(container_poly&, wall_sphere&)>(
-            __cxxwrap_add_wall
-        )
-    );
-    mod.method(
-        "__cxxwrap_add_wall!",
-        static_cast<void (*)(container_poly&, wall_cylinder&)>(
-            __cxxwrap_add_wall
-        )
-    );
-    mod.method(
-        "__cxxwrap_add_wall!",
-        static_cast<void (*)(container_poly&, wall_cone&)>(
+        static_cast<void (*)(container_poly&, std::shared_ptr<wall>)>(
             __cxxwrap_add_wall
         )
     );
@@ -592,26 +562,7 @@ void export_containers_methods(jlcxx::Module& mod)
         )
     );
 
-    // lambdas for walls
-    mod.method(
-        "__cxxwrap_point_inside",
-        static_cast<bool (*)(wall_sphere&, double, double, double)>(__cxxwrap_point_inside)
-    );
-
-    mod.method(
-        "__cxxwrap_point_inside",
-        static_cast<bool (*)(wall_cylinder&, double, double, double)>(__cxxwrap_point_inside)
-    );
-
-    mod.method(
-        "__cxxwrap_point_inside",
-        static_cast<bool (*)(wall_cone&, double, double, double)>(__cxxwrap_point_inside)
-    );
-
-    mod.method(
-        "__cxxwrap_point_inside",
-        static_cast<bool (*)(wall_plane&, double, double, double)>(__cxxwrap_point_inside)
-    );
+    // Wall lambdas are exported from walls.cpp.
 
     // Class Container Periodic
 

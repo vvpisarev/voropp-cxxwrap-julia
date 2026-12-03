@@ -34,10 +34,7 @@ The **Exported As** column lists the raw CxxWrap names registered in
 | `add_wall` | `void add_wall(wall *w)` | — | ❌ Not exported (generic pointer) |
 | `add_wall` | `void add_wall(wall &w)` | — | ❌ Not exported (generic reference) |
 | `add_wall` | `void add_wall(wall_list &wl)` | — | ❌ Not exported |
-| `add_wall` | `void add_wall(wall &w)` (with `w::WallPlane`) | `__cxxwrap_add_wall!(con, w)` | ✅ Exported (specific type) |
-| `add_wall` | `void add_wall(wall &w)` (with `w::WallSphere`) | `__cxxwrap_add_wall!(con, w)` | ✅ Exported (specific type) |
-| `add_wall` | `void add_wall(wall &w)` (with `w::WallCylinder`) | `__cxxwrap_add_wall!(con, w)` | ✅ Exported (specific type) |
-| `add_wall` | `void add_wall(wall &w)` (with `w::WallCone`) | `__cxxwrap_add_wall!(con, w)` | ✅ Exported (specific type) |
+| `add_wall` | `void add_wall(wall &w)` | `__cxxwrap_add_wall!(con, w)` where `w` is the `std::shared_ptr<wall>` handle | ✅ Exported (one overload for every wall class) |
 | `point_inside_walls` | `bool point_inside_walls(double x, double y, double z)` | `__cxxwrap_point_inside_walls(con, x, y, z)` | ✅ Exported |
 | `apply_walls` | `template<class c_class> bool apply_walls(c_class &c, double x, double y, double z)` | `__cxxwrap_apply_walls!(vc, con, x, y, z)` | ✅ Exported (specific cell type) |
 | `deallocate` | `void deallocate()` | — | ❌ Not exported |
@@ -108,8 +105,10 @@ The **Exported As** column lists the raw CxxWrap names registered in
   `compute_cell`, `compute_ghost_cell`, and `apply_walls`.
 - **`draw_domain_*` and `total_particles`** are exported for `container_poly`
   exactly as for `container`.
-- **`add_wall`** is exported only for `wall_plane`, `wall_sphere`,
-  `wall_cylinder`, and `wall_cone`.
+- **`add_wall`** is exported once, taking the `std::shared_ptr<voro::wall>`
+  handle that every wall factory returns. The individual
+  `WallPlane`/`WallSphere`/`WallCylinder`/`WallCone` Julia types no longer
+  exist; see `wall_interface_exports.md`.
 - **`import`**: all four overloads (including the `particle_order` variants) are
   exported.
 - **Loop-based overloads** (`c_loop&` parameter) of `draw_particles`,
